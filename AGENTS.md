@@ -2,9 +2,15 @@
 
 ## Principle: self-contained
 
-Everything the project needs lives in the repo: `.venv/`, `node_modules/`, and lockfiles. A fresh clone + `uv sync` + `npm install` should be enough to run anything. Don't lean on globally-installed tools or the host's interpreter. If a rule below ever blocks legitimate work, relax it — but default to keeping things inside the project.
+**Language toolchains and packages** live in the repo: `.venv/`, `node_modules/`, and lockfiles. A fresh clone + `uv sync` and/or `npm install` should bring the project up. Don't rely on Python packages or Node CLIs installed on the host.
+
+**System utilities** (e.g. `ffmpeg`, `git`, `pandoc`, `psql`, `aws`/`gcloud`) are expected to live on the host. If the project starts depending on one, document it in this file alongside its install command (`brew install ...`, `apt install ...`).
+
+A project may use only Python, only Node, or both — follow whichever section(s) apply based on the files present (`pyproject.toml`, `package.json`). If a rule below ever blocks legitimate work, relax it.
 
 # Python (uv)
+
+## First-time setup
 
 From the repo root:
 
@@ -20,11 +26,6 @@ This creates `.venv/` and installs all dependencies from `pyproject.toml` / `uv.
 - **Run tests**: `uv run pytest`
 - **Add a dependency**: `uv add <pkg>` (use `--dev` for dev-only) — or edit `pyproject.toml` directly, then `uv sync`. Both update `uv.lock` and install into `.venv`.
 - **Sync after pulling**: `uv sync`
-
-## Rules
-
-- Always use `.venv` via `uv run` — do not invoke system/global Python.
-- Do not `pip install` directly; use `uv add` so `uv.lock` stays in sync.
 
 # Node / TypeScript
 
@@ -46,10 +47,4 @@ Prefer `npm run <script>` when `package.json` defines one — it's the canonical
 - **Lint / typecheck**: `npm run lint`, `npm run typecheck`
 - **Add a dependency**: `npm install <pkg>` (use `--save-dev` for dev-only)
 
-Use `npx <tool>` for ad-hoc invocations of tools not wrapped in a script (e.g. `npx tsx scratch.ts`). For anything you'll use repeatedly, add it to `devDependencies` first — then `npx` resolves it locally instead of downloading on the fly. Don't assume a global binary is on `PATH`.
-
-## Rules
-
-- All tooling lives in `node_modules/`; invoke via `npm run` or `npx`.
-- Prefer local scope — rely only on `node` + `npm` from the host.
-- Pin Node version with `.nvmrc` or `engines` if the project is version-sensitive.
+Use `npx <tool>` for ad-hoc invocations of tools not wrapped in a script (e.g. `npx tsx scratch.ts`). For repeated use, add it to `devDependencies` so `npx` resolves it locally instead of downloading on the fly.
